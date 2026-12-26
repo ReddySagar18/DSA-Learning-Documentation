@@ -240,21 +240,25 @@ RETURN the saved word
 8. **Python:**
 ```python
 def longest_word(sentence):
-    start = 0
-    best_start = 0
-    best_length = 0
-    n = len(sentence)
-    for end in range(n + 1):
-        if end == n or sentence[end] == " ":
-            length = end - start
-            if length > best_length:
-                best_length = length
-                best_start = start
-            start = end + 1
-    result = ""
-    for i in range(best_start, best_start + best_length):
-        result += sentence[i]
-    return result
+    current = ""
+    longest = ""
+
+    for ch in sentence:
+        if ch != " ":
+            current += ch
+        else:
+            if len(current) > len(longest):
+                longest = current
+
+            current = ""
+
+    if len(current) > len(longest):
+        longest = current
+
+    return longest
+
+
+print(longest_word("I love programming in Python"))
 ```
 9. **Dry run:** `I` (length 1) → `love` (4) → `programming` (11)
 10. **Complexity:** O(n) scan. O(L) space for a result of length L; string appends can add copying.
