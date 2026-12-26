@@ -1,269 +1,270 @@
 # Module 4: Two Pointers
 
-**Status:** Basic practice completed. The exact problems solved are not recorded, so the three below are **reconstructed examples**.  
+**Status:** Problems discussed. Move Zeroes reported solved.  
 [← Master index](00_MASTER_INDEX.md) · Previous: [Arrays](03_Array_Fundamentals.md) · Next: [Hashing](05_Hashing_Frequency.md)
 
 ## Quick Revision (2–3 minutes)
 
-**Meaning:** two indexes start at opposite ends and move towards each other.
-**Use when:** mirror positions, swapping ends, or pair search in a **sorted** list.
+**Meaning:** use two indexes that work together.
+**Use when:** comparing ends, searching pairs in sorted data, rearranging in place, or marking boundaries.
+
+| Type | Movement | Problems |
+|---|---|---|
+| Left + Right | inward from both ends | Reverse, palindromes, sorted Two Sum |
+| Read + Write | both move forward | Move Zeroes |
+| Word boundary | `start` and `end` move forward | Longest word |
 
 ```text
-left = 0
-right = n - 1
-WHILE left < right
-    compare or use arr[left], arr[right]
-    move left, right, or both
+# Left + Right                 # Read + Write
+left = 0, right = n-1          write = 0
+WHILE left < right             FOR read = 0 TO n-1
+    use both values                IF arr[read] should be kept
+    move pointer(s)                    place it at write
+                                       write++
 ```
 
-| Task | Movement |
-|---|---|
-| Reverse / palindrome | both inward |
-| Sorted pair sum too small | `left + 1` |
-| Sorted pair sum too large | `right - 1` |
+**Important variables:** `left`, `right`, `read`, `write`, `start`, `end`.
+**Complexity:** O(n) time. O(1) extra space, except when building an output.
+**Common mistakes:** forgetting to move a pointer; `right = n`; using pair-sum movement on unsorted data; missing the last word.
 
-**Important variables:** `left`, `right`, `current`.
-**Complexity:** O(n) time, O(1) extra space.
-**Common mistakes:** forgetting to move a pointer; `right = n`; using pair-sum movement on unsorted data.
-**Not the same as** sliding window, where both pointers move in the same direction ([fixed](06_Sliding_Window_Fixed.md), [variable](07_Sliding_Window_Variable.md)).
-
-### Problems and patterns
-
-| # | Problem | Pattern | Status |
+| # | Problem | Approach | Status |
 |---|---|---|---|
-| 1 | Reverse a list in place | Swap ends | Reconstructed example |
-| 2 | Palindrome ignoring case | Compare ends | Reconstructed example |
-| 3 | Pair sum in a sorted list | Converging pointers | Reconstructed example |
+| 1 | Reverse an array | Left + Right | Discussed |
+| 2 | Check palindrome | Left + Right | Discussed |
+| 3 | Two Sum, sorted array | Left + Right | Discussed |
+| 4 | Two Sum, unsorted array | HashMap (different pattern) | Discussed |
+| 5 | Move Zeroes | Read + Write | Solved |
+| 6 | Valid Palindrome (LC 125) | Left + Right | Discussed |
+| 7 | Longest word in a sentence | Word boundaries | Discussed |
+| 8 | Remove Duplicates from Sorted Array | Read + Write | In progress |
 
 ---
 
-## Detailed Problems
+## 1. Reverse an array
 
-Attempt each problem yourself before reading past step 4.
-
----
-
-### 1. Reverse a list in place
-
-*Status: Reconstructed example*
-
-**1. Problem statement**
-
-Reverse the list without creating another.
-
-**2. Input and output**
-
-Input `[1, 2, 3, 4]` → Output `[4, 3, 2, 1]`
-
-**3. Pattern identification**
-
-Mirror positions trade places.
-
-**4. Core intuition**
-
-Swap the ends, then solve the inner part.
-
-**5. Brute-force approach**
-
-New reversed copy: O(n) space.
-
-**6. Optimised approach**
-
-In-place swaps: O(1) space.
-
-**7. Pseudocode**
-
+1. **Problem:** reverse the array in place.
+2. **Input / output:** `[1,2,3,4]` → `[4,3,2,1]`
+3. **Pattern:** mirror positions swap.
+4. **Intuition:** swap the ends, then move inward.
+5. **Brute force:** build a reversed copy, O(n) space.
+6. **Optimised:** swap in place, O(1) space.
+7. **Pseudocode:**
 ```text
-left = 0
-right = n - 1
+left = 0, right = n-1
 WHILE left < right
     swap arr[left], arr[right]
-    left = left + 1
-    right = right - 1
-RETURN arr
+    left++, right--
 ```
-
-**8. Python implementation**
-
+8. **Python:**
 ```python
-def reverse_in_place(arr):
+def reverse_array(arr):
     left = 0
     right = len(arr) - 1
     while left < right:
-        arr[left], arr[right] = arr[right], arr[left]   # swap
+        arr[left], arr[right] = arr[right], arr[left]
         left += 1
         right -= 1
     return arr
 ```
+9. **Dry run:** `[4,2,3,1]` → `[4,3,2,1]` → stop.
+10. **Complexity:** O(n) time, O(1) space.
+11. **Mistakes:** looping over the whole array swaps everything back.
+12. **Memory trick:** swap and squeeze.
 
-**9. Dry run**
+## 2. Check palindrome
 
-`(0,3)`: `[4,2,3,1]` → `(1,2)`: `[4,3,2,1]` → `(2,1)` stop
-
-**10. Time and space complexity**
-
-Time O(n), space O(1).
-
-**11. Common mistakes**
-
-Looping over all indexes swaps everything back.
-
-**12. Interview memory trick**
-
-Swap and squeeze.
-
----
-
-### 2. Palindrome ignoring case
-
-*Status: Reconstructed example*
-
-**1. Problem statement**
-
-Check a word is a palindrome, treating upper and lower case as equal.
-
-**2. Input and output**
-
-Input `"Madam"` → Output `True`
-
-**3. Pattern identification**
-
-Extends the basic [palindrome check](02_String_Fundamentals.md).
-
-**4. Core intuition**
-
-Compare lowercase versions of the two ends.
-
-**5. Brute-force approach**
-
-Build a lowercase reversed copy: extra space.
-
-**6. Optimised approach**
-
-Compare in place.
-
-**7. Pseudocode**
-
+1. **Problem:** does the string read the same both ways?
+2. **Input / output:** `"level"` → `True`
+3. **Pattern:** compare mirror positions.
+4. **Intuition:** one mismatch is enough to fail.
+5. **Brute force:** compare with a reversed copy.
+6. **Optimised:** compare ends, O(1) space.
+7. **Pseudocode:**
 ```text
-left = 0
-right = n - 1
+left = 0, right = n-1
 WHILE left < right
-    IF lower(s[left]) != lower(s[right])
+    IF s[left] != s[right]
         RETURN false
-    left = left + 1
-    right = right - 1
+    left++, right--
 RETURN true
 ```
-
-**8. Python implementation**
-
+8. **Python:**
 ```python
-def palindrome_ignore_case(s):
+def is_palindrome(s):
     left = 0
     right = len(s) - 1
     while left < right:
-        if s[left].lower() != s[right].lower():
+        if s[left] != s[right]:
             return False
         left += 1
         right -= 1
     return True
 ```
+9. **Dry run:** `l=l` → `e=e` → pointers meet → `True`
+10. **Complexity:** O(n) time, O(1) space.
+11. **Mistakes:** returning `True` after the first match.
+12. **Memory trick:** ends in, mismatch out.
 
-**9. Dry run**
+## 3. Two Sum in a sorted array
 
-`M/m` match → `a/a` match → pointers meet → `True`
-
-**10. Time and space complexity**
-
-Time O(n), space O(1).
-
-**11. Common mistakes**
-
-Lowercasing only one side.
-
-**12. Interview memory trick**
-
-Normalise, then compare.
-
----
-
-### 3. Pair sum in a sorted list
-
-*Status: Reconstructed example*
-
-**1. Problem statement**
-
-In a sorted list, find indexes of two elements adding to the target.
-
-**2. Input and output**
-
-Input `[1, 2, 4, 7, 11]`, target `9` → Output `[1, 3]`
-
-**3. Pattern identification**
-
-**Sorted** + pair + target.
-
-**4. Core intuition**
-
-A small sum needs a bigger left value; a large sum needs a smaller right value.
-
-**5. Brute-force approach**
-
-All pairs: O(n²).
-
-**6. Optimised approach**
-
-Each step rules out one element: O(n). For unsorted input use [Two Sum with a HashMap](05_Hashing_Frequency.md).
-
-**7. Pseudocode**
-
+1. **Problem:** find indexes of two values adding to the target.
+2. **Input / output:** `[1,2,4,7,11]`, target `9` → `[1,3]`
+3. **Pattern:** sorted + pair + target.
+4. **Intuition:** small sum, move left; big sum, move right.
+5. **Brute force:** all pairs, O(n²).
+6. **Optimised:** converging pointers, O(n).
+7. **Pseudocode:**
 ```text
-left = 0
-right = n - 1
+left = 0, right = n-1
 WHILE left < right
-    current = arr[left] + arr[right]
-    IF current = target
-        RETURN [left, right]
-    ELSE IF current < target
-        left = left + 1
-    ELSE
-        right = right - 1
+    total = arr[left] + arr[right]
+    IF total = target: RETURN [left, right]
+    IF total < target: left++
+    ELSE: right--
 RETURN empty
 ```
-
-**8. Python implementation**
-
+8. **Python:**
 ```python
-def pair_sum_sorted(arr, target):
+def two_sum_sorted(arr, target):
     left = 0
     right = len(arr) - 1
     while left < right:
-        current = arr[left] + arr[right]
-        if current == target:
+        total = arr[left] + arr[right]
+        if total == target:
             return [left, right]
-        elif current < target:
-            left += 1       # need larger
+        elif total < target:
+            left += 1
         else:
-            right -= 1      # need smaller
+            right -= 1
     return []
 ```
+9. **Dry run:** `12` (right--) → `8` (left++) → `9` → `[1,3]`
+10. **Complexity:** O(n) time, O(1) space.
+11. **Mistakes:** using it on unsorted data.
+12. **Memory trick:** small: left. Big: right.
 
-**9. Dry run**
+## 4. Two Sum in an unsorted array
 
-| left | right | sum | action |
-|---|---|---|---|
-| 0 | 4 | 12 | right−1 |
-| 0 | 3 | 8 | left+1 |
-| 1 | 3 | 9 | return `[1,3]` |
+This uses a HashMap, not two pointers. See the full solution in [Module 5](05_Hashing_Frequency.md).
 
-**10. Time and space complexity**
+## 5. Move Zeroes
 
-Time O(n), space O(1).
+1. **Problem:** move zeros to the end, keeping the order of other values.
+2. **Input / output:** `[0,1,0,3,12]` → `[1,3,12,0,0]`
+3. **Pattern:** in-place filtering.
+4. **Intuition:** `read` finds non-zeros, `write` places them.
+5. **Brute force:** copy non-zeros to a new list, then pad with zeros.
+6. **Optimised:** swap in place.
+7. **Pseudocode:**
+```text
+write = 0
+FOR read = 0 TO n-1
+    IF arr[read] != 0
+        swap arr[write], arr[read]
+        write++
+```
+8. **Python:**
+```python
+def move_zeroes(arr):
+    write = 0
+    for read in range(len(arr)):
+        if arr[read] != 0:
+            arr[write], arr[read] = arr[read], arr[write]
+            write += 1
+    return arr
+```
+9. **Dry run:** after 1: `[1,0,0,3,12]` → after 3: `[1,3,0,0,12]` → after 12: `[1,3,12,0,0]`
+10. **Complexity:** O(n) time, O(1) space.
+11. **Mistakes:** moving `write` on a zero.
+12. **Memory trick:** read finds, write places.
 
-**11. Common mistakes**
+## 6. Valid Palindrome (LeetCode 125)
 
-Applying to unsorted data; `left <= right` reuses one element.
+1. **Problem:** check for a palindrome, using only letters and digits and ignoring case.
+2. **Input / output:** `"A man, a plan, a canal: Panama"` → `True`
+3. **Pattern:** palindrome with skipping.
+4. **Intuition:** skip unwanted characters, then compare.
+5. **Brute force:** build a cleaned string and compare with its reverse.
+6. **Optimised:** skip in place, O(1) space.
+7. **Pseudocode:**
+```text
+left = 0, right = n-1
+WHILE left < right
+    IF s[left] is not letter/digit: left++
+    ELSE IF s[right] is not letter/digit: right--
+    ELSE
+        IF lower(s[left]) != lower(s[right]): RETURN false
+        left++, right--
+RETURN true
+```
+8. **Python:**
+```python
+def valid_palindrome(s):
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        if not s[left].isalnum():
+            left += 1
+        elif not s[right].isalnum():
+            right -= 1
+        else:
+            if s[left].lower() != s[right].lower():
+                return False
+            left += 1
+            right -= 1
+    return True
+```
+9. **Dry run:** `"a, A"`: `a` and `A` match → skip space → pointers meet at `,` → `True`
+10. **Complexity:** O(n) time, O(1) space.
+11. **Mistakes:** forgetting case or digits.
+12. **Memory trick:** skip, lower, compare.
 
-**12. Interview memory trick**
+## 7. Longest word in a sentence
 
-Small: move left. Big: move right.
+1. **Problem:** return the longest space-separated word (first one if tied).
+2. **Input / output:** `"I love programming"` → `"programming"`
+3. **Pattern:** find where each word starts and ends.
+4. **Intuition:** a space or the string's end closes a word.
+5. **Brute force:** collect all words in a list, then compare.
+6. **Optimised:** remember only the best start and length.
+7. **Pseudocode:**
+```text
+start = 0
+FOR end = 0 TO n
+    IF end = n OR s[end] is space
+        IF end - start > best_length
+            save start and length
+        start = end + 1
+RETURN the saved word
+```
+8. **Python:**
+```python
+def longest_word(sentence):
+    start = 0
+    best_start = 0
+    best_length = 0
+    n = len(sentence)
+    for end in range(n + 1):
+        if end == n or sentence[end] == " ":
+            length = end - start
+            if length > best_length:
+                best_length = length
+                best_start = start
+            start = end + 1
+    result = ""
+    for i in range(best_start, best_start + best_length):
+        result += sentence[i]
+    return result
+```
+9. **Dry run:** `I` (length 1) → `love` (4) → `programming` (11)
+10. **Complexity:** O(n) scan. O(L) space for a result of length L; string appends can add copying.
+11. **Mistakes:** looping only to `n-1` misses the last word.
+12. **Memory trick:** space closes the word.
+
+## 8. Remove Duplicates from Sorted Array (in progress)
+
+**Problem:** keep one copy of each value at the front, in place, and return how many there are.  
+**Example:** `[1,1,2,2,3]` → `3`, with the array starting `1,2,3`.  
+**Hint:** `write` is the position for the next new unique value.
+
+*Add your solution after solving it.*
